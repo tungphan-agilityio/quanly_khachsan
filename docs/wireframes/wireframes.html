@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Hotel wireframes</title>
+<style>
+:root{
+  --bg:#f6f7f8; --surface:#ffffff; --surface-2:#f0f2f4; --border:#dfe3e8; --text:#111418; --muted:#5d6670;
+  --brand:#0BFF7B; --brand-ink:#007A3D; --on-brand:#000;
+  --vacant:#e8f1ff; --vacant-b:#3b82f6; --occ:#ede9fe; --occ-b:#7c3aed; --dirty:#fff4e0; --dirty-b:#d97706;
+  --ooo:#eceff2; --ooo-b:#6b7280; --arr:#0e7490; --dep:#be123c;
+}
+.dark{
+  --bg:#0b0d0f; --surface:#14171a; --surface-2:#1b1f23; --border:#2a2f35; --text:#eef1f4; --muted:#9aa3ad;
+  --brand-ink:#0BFF7B;
+  --vacant:#11233d; --vacant-b:#60a5fa; --occ:#221a3d; --occ-b:#a78bfa; --dirty:#33240c; --dirty-b:#f59e0b;
+  --ooo:#22262b; --ooo-b:#9ca3af; --arr:#22d3ee; --dep:#fb7185;
+}
+*{box-sizing:border-box} body{margin:0;font:14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#d9dde2;color:var(--text)}
+.screen{width:1280px;height:800px;margin:24px;background:var(--bg);color:var(--text);display:grid;grid-template-columns:220px 1fr;grid-template-rows:56px 1fr;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.screen.phone{width:390px;height:800px;grid-template-columns:1fr;grid-template-rows:56px 1fr 64px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border)}
+header .logo{display:flex;align-items:center;gap:8px;font-weight:700;width:184px}
+header .logo img{width:32px;height:32px}
+header .logo small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1}
+.search{flex:1;max-width:520px;height:36px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);display:flex;align-items:center;padding:0 12px;color:var(--muted)}
+.search kbd{margin-left:auto;font:11px monospace;border:1px solid var(--border);border-radius:4px;padding:1px 6px}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);background:var(--surface)}
+.pill.on{background:var(--brand);color:var(--on-brand);border-color:var(--brand);font-weight:600}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;font-size:12px}
+nav{background:var(--surface);border-right:1px solid var(--border);padding:12px}
+nav a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:8px;color:var(--text);text-decoration:none;margin-bottom:2px}
+nav a.on{background:var(--surface-2);font-weight:600;box-shadow:inset 3px 0 0 var(--brand)}
+nav a i{width:18px;height:18px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border)}
+main{padding:20px 24px;overflow:hidden}
+h1{font-size:20px;margin:0 0 4px} .sub{color:var(--muted);margin-bottom:16px}
+.row{display:flex;gap:12px;align-items:center}
+.btn{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:12px 0}
+.legend{flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sw{width:14px;height:14px;border-radius:4px;border:2px solid}
+.board{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.floor{display:grid;grid-template-columns:44px repeat(4,1fr);gap:10px;margin-bottom:10px;align-items:stretch}
+.floor .fl{color:var(--muted);font-size:12px;display:grid;place-items:center}
+.room{border-radius:10px;border:2px solid;padding:10px;height:92px;display:flex;flex-direction:column;gap:2px;position:relative}
+.room b{font-size:18px} .room .t{font-size:11px;color:var(--muted)} .room .g{font-size:12px;margin-top:auto}
+.room .tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;color:#fff}
+.room.v{background:var(--vacant);border-color:var(--vacant-b)} .room.o{background:var(--occ);border-color:var(--occ-b)}
+.room.d{background:var(--dirty);border-color:var(--dirty-b)} .room.x{background:repeating-linear-gradient(45deg,var(--ooo),var(--ooo) 6px,var(--surface) 6px,var(--surface) 12px);border-color:var(--ooo-b)}
+.list h3{margin:0 0 8px;font-size:14px} .li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.li:last-child{border:0} .muted{color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi .v{font-size:26px;font-weight:700} .kpi .l{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--border);font-size:13px} th{color:var(--muted);font-weight:500;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tape{display:grid;grid-template-columns:90px repeat(14,1fr);font-size:12px}
+.tape div{border-right:1px solid var(--border);border-bottom:1px solid var(--border);height:38px;position:relative}
+.tape .hd{height:44px;display:grid;place-items:center;color:var(--muted);background:var(--surface)} .tape .hd.today{color:var(--text);font-weight:700;box-shadow:inset 0 -3px 0 var(--brand)}
+.tape .rn{display:flex;align-items:center;padding-left:8px;background:var(--surface);font-weight:600}
+.bar{position:absolute;top:6px;height:26px;border-radius:6px;padding:0 8px;display:flex;align-items:center;font-size:11px;white-space:nowrap;overflow:hidden;z-index:1;border:1.5px solid}
+.bar.c{background:var(--vacant);border-color:var(--vacant-b)} .bar.i{background:var(--occ);border-color:var(--occ-b)} .bar.t{background:var(--surface);border-style:dashed;border-color:var(--muted)} .bar.h{background:var(--dirty);border-color:var(--dirty-b)}
+.steps{display:flex;gap:8px;margin-bottom:16px}.steps div{flex:1;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px}
+.steps div.on{border-color:var(--brand-ink);color:var(--text);font-weight:600;box-shadow:inset 0 -3px 0 var(--brand)} .steps div.done{color:var(--text)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px} .field label{font-size:12px;color:var(--muted)}
+.input{height:36px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:0 10px;display:flex;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px} .grid3{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.chip{display:inline-flex;padding:3px 10px;border-radius:999px;border:1px solid var(--border);font-size:12px;margin:0 6px 6px 0}
+.chip.on{border-color:var(--vacant-b);background:var(--vacant)}
+.total{display:flex;justify-content:space-between;padding:6px 0} .total.big{font-size:18px;font-weight:700;border-top:1px solid var(--border);padding-top:10px;margin-top:6px}
+.paym{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.paym .btn{justify-content:center}
+.tabbar{display:flex;justify-content:space-around;align-items:center;background:var(--surface);border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.tabbar span.on{color:var(--text);font-weight:600}
+.task{border:1px solid var(--border);border-left:5px solid;border-radius:10px;padding:12px;margin-bottom:10px;background:var(--surface)}
+.task .r{display:flex;justify-content:space-between;align-items:center}
+.task .act{display:flex;gap:8px;margin-top:10px}.task .act .btn{flex:1;justify-content:center;height:44px}
+.note{font-size:11px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const T={
+ vi:{search:"Tìm khách, số phòng, mã booking…",dash:"Tổng quan",board:"Sơ đồ phòng",res:"Đặt phòng",tape:"Lịch phòng",front:"Lễ tân",folio:"Folio & thu ngân",hk:"Buồng phòng",svc:"Dịch vụ",na:"Night Audit",rep:"Báo cáo",set:"Cài đặt",
+  boardSub:"Chủ nhật 29/11/2026 · ngày kinh doanh 29/11",newRes:"Đặt phòng mới",walkin:"Khách vãng lai",hourly:"Bán giờ / qua đêm",
+  all:"Tất cả",vac:"Trống, sạch",occ:"Có khách",dirty:"Chờ dọn",ooo:"Bảo trì",arr:"Đến hôm nay",dep:"Đi hôm nay",floor:"Tầng",
+  arrivals:"Khách đến hôm nay",departures:"Khách đi hôm nay",inhouse:"Đang ở",hint:"Bấm vào ô phòng để check-in, check-out, đổi phòng, ghi dịch vụ",
+  tapeSub:"Kéo thả để đổi phòng hoặc ngày · 29/11 – 12/12",confirmed:"Đã xác nhận",tentative:"Giữ chỗ",hourlyB:"Theo giờ",
+  ciTitle:"Check-in · NH-2911-0007",s1:"1. Phòng",s2:"2. Khách & giấy tờ",s3:"3. Cọc & xác nhận",guestName:"Họ tên",doc:"Loại giấy tờ",docNo:"Số giấy tờ",nat:"Quốc tịch",phone:"Điện thoại",scan:"Chụp / quét giấy tờ",addGuest:"+ Thêm khách",
+  stayInfo:"Thông tin lưu trú",type:"Kiểu",daily:"Theo ngày",nights:"đêm",room:"Phòng",back:"Quay lại",next:"Tiếp tục",onlyClean:"Chỉ hiện phòng sạch, đã kiểm tra",
+  folioTitle:"Check-out · Phòng 402 · Folio F-000124",date:"Ngày",desc:"Diễn giải",qty:"SL",amount:"Thành tiền",roomCharge:"Tiền phòng Deluxe",spa:"Spa 60 phút",minibar:"Minibar: nước suối x2",late:"Phụ thu trả muộn (30%)",
+  sub2:"Tạm tính",svcFee:"Gồm phí phục vụ 5% và VAT",paid:"Đã thanh toán (cọc)",bal:"Còn phải thu",cash:"Tiền mặt",card:"Thẻ",qr:"VietQR",fx:"Ngoại tệ",ledger:"Ghi nợ công ty",split:"Tách folio",print:"In phiếu (EN)",checkout:"Hoàn tất check-out",
+  hkTitle:"Phòng cần dọn",hkSub:"Ca sáng · 6 phòng",start:"Bắt đầu dọn",done:"Xong",report:"Báo hỏng",mini:"Minibar",checkoutRoom:"Khách đã trả phòng",stayover:"Khách đang ở",tabs:["Việc","Minibar","Báo hỏng","Tôi"],
+  dashSub:"Hôm nay, 29/11/2026",occR:"Công suất",rev:"Doanh thu hôm nay",adr:"ADR",free:"Phòng trống",next7:"Công suất 7 ngày tới",byDept:"Doanh thu theo bộ phận",dRoom:"Phòng",dFnb:"Nhà hàng/Bar",dSpa:"Spa",dOther:"Khác"},
+ en:{search:"Search guest, room, booking code…",dash:"Dashboard",board:"Room board",res:"Reservations",tape:"Tape chart",front:"Front desk",folio:"Folio & cashier",hk:"Housekeeping",svc:"Services",na:"Night audit",rep:"Reports",set:"Settings",
+  boardSub:"Sunday, Nov 29, 2026 · business date Nov 29",newRes:"New booking",walkin:"Walk-in",hourly:"Hourly / overnight",
+  all:"All",vac:"Vacant clean",occ:"Occupied",dirty:"Dirty",ooo:"Out of order",arr:"Arriving",dep:"Departing",floor:"Floor",
+  arrivals:"Arrivals today",departures:"Departures today",inhouse:"In house",hint:"Click a room to check in, check out, move or post a charge",
+  tapeSub:"Drag to change room or dates · Nov 29 – Dec 12",confirmed:"Confirmed",tentative:"Tentative",hourlyB:"Hourly",
+  ciTitle:"Check-in · NH-2911-0007",s1:"1. Room",s2:"2. Guests & ID",s3:"3. Deposit & confirm",guestName:"Full name",doc:"ID type",docNo:"ID number",nat:"Nationality",phone:"Phone",scan:"Capture / scan ID",addGuest:"+ Add guest",
+  stayInfo:"Stay details",type:"Type",daily:"Daily",nights:"nights",room:"Room",back:"Back",next:"Continue",onlyClean:"Showing clean, inspected rooms only",
+  folioTitle:"Check-out · Room 402 · Folio F-000124",date:"Date",desc:"Description",qty:"Qty",amount:"Amount",roomCharge:"Deluxe room",spa:"Spa 60 min",minibar:"Minibar: water x2",late:"Late check-out (30%)",
+  sub2:"Subtotal",svcFee:"Includes 5% service charge and VAT",paid:"Paid (deposit)",bal:"Balance due",cash:"Cash",card:"Card",qr:"VietQR",fx:"Foreign cash",ledger:"Company account",split:"Split folio",print:"Print bill (EN)",checkout:"Complete check-out",
+  hkTitle:"Rooms to clean",hkSub:"Morning shift · 6 rooms",start:"Start",done:"Done",report:"Report issue",mini:"Minibar",checkoutRoom:"Checked out",stayover:"Stay-over",tabs:["Tasks","Minibar","Issues","Me"],
+  dashSub:"Today, Nov 29, 2026",occR:"Occupancy",rev:"Revenue today",adr:"ADR",free:"Rooms free",next7:"Occupancy next 7 days",byDept:"Revenue by department",dRoom:"Rooms",dFnb:"Restaurant/Bar",dSpa:"Spa",dOther:"Other"}
+};
+const P=new URLSearchParams(location.search), L=P.get('lang')||'vi', t=T[L], screen=P.get('screen')||'board';
+if(P.get('theme')==='dark') document.documentElement.classList.add('dark');
+document.documentElement.lang=L;
+const money=v=>L==='vi'?v.toLocaleString('vi-VN')+' ₫':'VND '+v.toLocaleString('en-US');
+const header=(active)=>`<header><div class="logo"><img src="../brand/logo-512-transparent.png" alt=""><div>Nova Hotel<small>Innovation</small></div></div>
+ <div class="search">${t.search}<kbd>Ctrl K</kbd></div>
+ <div class="hdr-right"><span class="pill ${L==='vi'?'on':''}">VI</span><span class="pill ${L==='en'?'on':''}">EN</span><span class="pill">${P.get('theme')==='dark'?'☾':'☀'}</span><div class="avatar">LT</div></div></header>
+ <nav>${[['dash'],['board'],['tape'],['res'],['front'],['folio'],['hk'],['svc'],['na'],['rep'],['set']].map(([k])=>`<a class="${k===active?'on':''}"><i></i>${t[k]}</a>`).join('')}</nav>`;
+const rooms={6:[['601','EXE','o','Tanaka K.','dep'],['602','EXE','v'],['603','STE','o','Nguyễn V. An'],['604','STE','v','','arr']],
+ 5:[['501','DLX','o','Smith J.'],['502','DLX','d'],['503','EXE','v','','arr'],['504','EXE','o','Lê T. Hoa']],
+ 4:[['401','DLX','v'],['402','DLX','o','Park S.','dep'],['403','DLX','x'],['404','DLX','o','Trần M. Đức']],
+ 3:[['301','SUP','d'],['302','SUP','v'],['303','SUP','o','Phạm Q.'],['304','SUP','v','','arr']],
+ 2:[['201','SUP','o','Hoàng L. ('+t.hourlyB+')'],['202','SUP','v'],['203','SUP','d'],['204','SUP','o','Wilson A.']]};
+const roomTile=([n,ty,s,g,tag])=>`<div class="room ${s}"><b>${n}</b><span class="t">${ty} · ${{v:t.vac,o:t.occ,d:t.dirty,x:t.ooo}[s]}</span><span class="g">${g||''}</span>${tag?`<span class="tag" style="background:var(--${tag})">${t[tag]}</span>`:''}</div>`;
+const S={
+board:()=>`${header('board')}<main><div class="row"><div><h1>${t.board}</h1><div class="sub">${t.boardSub}</div></div><div class="row" style="margin-left:auto"><span class="btn">${t.hourly}</span><span class="btn">${t.walkin}</span><span class="btn primary">+ ${t.newRes}</span></div></div>
+ <div class="row"><span class="chip on">${t.all} 20</span><span class="chip">${t.vac} 7</span><span class="chip">${t.occ} 9</span><span class="chip">${t.dirty} 3</span><span class="chip">${t.ooo} 1</span></div>
+ <div class="board"><div>${[6,5,4,3,2].map(f=>`<div class="floor"><div class="fl">${t.floor} ${f}</div>${rooms[f].map(roomTile).join('')}</div>`).join('')}
+ <div class="legend"><span><i class="sw" style="background:var(--vacant);border-color:var(--vacant-b)"></i>${t.vac}</span><span><i class="sw" style="background:var(--occ);border-color:var(--occ-b)"></i>${t.occ}</span><span><i class="sw" style="background:var(--dirty);border-color:var(--dirty-b)"></i>${t.dirty}</span><span><i class="sw" style="background:var(--ooo);border-color:var(--ooo-b)"></i>${t.ooo}</span><span class="muted">· ${t.hint}</span></div></div>
+ <div style="display:flex;flex-direction:column;gap:12px"><div class="card list"><h3>${t.arrivals} · 3</h3><div class="li"><span>Ngô B. Châu · 503</span><span class="muted">14:00</span></div><div class="li"><span>Müller F. · 604</span><span class="muted">15:30</span></div><div class="li"><span>Đỗ T. Mai · 304</span><span class="muted">18:00</span></div></div>
+ <div class="card list"><h3>${t.departures} · 2</h3><div class="li"><span>Tanaka K. · 601</span><span class="muted">12:00</span></div><div class="li"><span>Park S. · 402</span><span class="muted">12:00</span></div></div>
+ <div class="card list"><h3>${t.inhouse} · 9</h3><div class="li"><span>${t.occR}</span><b>45%</b></div></div></div></div></main>`,
+tape:()=>{const days=[...Array(14)].map((_,i)=>{const d=new Date(Date.UTC(2026,10,29+i));return d.getUTCDate()+'/'+(d.getUTCMonth()+1)});
+ const rs=['201','202','203','204','301','302','303','304','401','402','403','404','501','502','503'];
+ const bars={'201':[[0,1,'h','Hoàng L. 10:00–13:00']],'204':[[0,3,'i','Wilson A.']],'303':[[0,2,'i','Phạm Q.'],[4,3,'c','Vũ H. Nam']],'304':[[0,4,'c','Đỗ T. Mai']],'302':[[2,2,'t','Cty ABC (2)']],
+  '401':[[1,5,'c','Lim W.']],'402':[[0,1,'i','Park S.'],[3,4,'c','Brown T.']],'403':[[0,3,'x','']],'404':[[0,5,'i','Trần M. Đức']],'501':[[0,2,'i','Smith J.'],[6,3,'t','Agoda #77']],'503':[[0,3,'c','Ngô B. Châu']],'504':[]};
+ return `${header('tape')}<main><div class="row"><div><h1>${t.tape}</h1><div class="sub">${t.tapeSub}</div></div><div class="row" style="margin-left:auto"><span class="chip on">${t.confirmed}</span><span class="chip">${t.tentative}</span><span class="chip">${t.hourlyB}</span><span class="btn primary">+ ${t.newRes}</span></div></div>
+ <div class="card" style="padding:0;overflow:hidden"><div class="tape"><div class="hd">${t.room}</div>${days.map((d,i)=>`<div class="hd ${i===0?'today':''}">${d}</div>`).join('')}
+ ${rs.map(r=>`<div class="rn">${r}</div>${days.map((_,i)=>{const b=(bars[r]||[]).find(x=>x[0]===i);return `<div>${b?(b[2]==='x'?`<span class="bar" style="width:calc(${b[1]*100}% - 6px);left:3px;background:repeating-linear-gradient(45deg,var(--ooo),var(--ooo) 6px,var(--surface) 6px,var(--surface) 12px);border-color:var(--ooo-b)">${t.ooo}</span>`:`<span class="bar ${b[2]}" style="width:calc(${(b[2]==='i'?b[1]-0.5:b[1])*100}% - 6px);left:${b[2]==='h'?'3px':(b[2]==='i'?'0':'50%')};${b[2]==='i'?'border-left-style:dotted;border-top-left-radius:0;border-bottom-left-radius:0':''}">${b[3]}</span>`):''}</div>`}).join('')}`).join('')}</div></div></main>`},
+checkin:()=>`${header('front')}<main><h1>${t.ciTitle}</h1><div class="sub">Ngô B. Châu · Deluxe · 29/11 – 2/12 · 3 ${t.nights}</div>
+ <div class="steps"><div class="done">✓ ${t.s1}: 503</div><div class="on">${t.s2}</div><div>${t.s3}</div></div>
+ <div class="grid3"><div class="card"><div class="grid2"><div class="field"><label>${t.guestName} *</label><div class="input">Ngô Bảo Châu</div></div><div class="field"><label>${t.nat}</label><div class="input">Việt Nam</div></div>
+ <div class="field"><label>${t.doc}</label><div class="input">CCCD ▾</div></div><div class="field"><label>${t.docNo} *</label><div class="input">0790••••••12</div></div>
+ <div class="field"><label>${t.phone}</label><div class="input">090 123 4567</div></div><div class="field"><label>&nbsp;</label><span class="btn">📷 ${t.scan}</span></div></div>
+ <hr style="border:0;border-top:1px solid var(--border);margin:8px 0 12px"><div class="field"><label>${t.guestName} 2</label><div class="input muted">—</div></div><span class="btn">${t.addGuest}</span>
+ <div class="row" style="justify-content:flex-end;margin-top:20px"><span class="btn">${t.back}</span><span class="btn primary">${t.next} →</span></div></div>
+ <div class="card list"><h3>${t.stayInfo}</h3><div class="li"><span class="muted">${t.room}</span><b>503 · EXE (upgrade)</b></div><div class="li"><span class="muted">${t.type}</span><span>${t.daily}</span></div><div class="li"><span class="muted">14:00 29/11</span><span>12:00 2/12</span></div><div class="li"><span class="muted">${t.bal}</span><b>${money(5400000)}</b></div><div class="note">${t.onlyClean}</div></div></div></main>`,
+folio:()=>`${header('folio')}<main><h1>${t.folioTitle}</h1><div class="sub">Park S. · 27/11 – 29/11 · 2 ${t.nights}</div>
+ <div class="grid3"><div class="card"><table><tr><th>${t.date}</th><th>${t.desc}</th><th class="n">${t.qty}</th><th class="n">${t.amount}</th></tr>
+ <tr><td>27/11</td><td>${t.roomCharge}</td><td class="n">1</td><td class="n">${money(2070000)}</td></tr>
+ <tr><td>28/11</td><td>${t.roomCharge}</td><td class="n">1</td><td class="n">${money(2070000)}</td></tr>
+ <tr><td>28/11</td><td>${t.spa}</td><td class="n">1</td><td class="n">${money(650000)}</td></tr>
+ <tr><td>29/11</td><td>${t.minibar}</td><td class="n">2</td><td class="n">${money(60000)}</td></tr>
+ <tr><td>29/11</td><td>${t.late}</td><td class="n">1</td><td class="n">${money(540000)}</td></tr></table>
+ <div class="row" style="margin-top:12px"><span class="btn">+ ${t.svc}</span><span class="btn">${t.split}</span><span class="btn">${t.print}</span></div></div>
+ <div class="card"><div class="total"><span>${t.sub2}</span><span>${money(5390000)}</span></div><div class="note">${t.svcFee}</div><div class="total"><span>${t.paid}</span><span>− ${money(2000000)}</span></div><div class="total big"><span>${t.bal}</span><span>${money(3390000)}</span></div>
+ <div class="paym"><span class="btn">${t.cash}</span><span class="btn">${t.card}</span><span class="btn">${t.qr}</span><span class="btn">${t.fx}</span><span class="btn" style="grid-column:span 2">${t.ledger}</span></div>
+ <span class="btn primary" style="width:100%;justify-content:center;height:44px">${t.checkout}</span></div></div></main>`,
+hk:()=>`<header><div class="logo" style="width:auto"><img src="../brand/logo-512-transparent.png" alt=""><div>${t.hkTitle}<small>${t.hkSub}</small></div></div><div class="hdr-right"><span class="pill ${L==='vi'?'on':''}">VI</span><span class="pill ${L==='en'?'on':''}">EN</span></div></header>
+ <main style="padding:14px;overflow:hidden">${[['402','DLX',t.checkoutRoom,'--dirty-b',1],['601','EXE',t.checkoutRoom,'--dirty-b',0],['501','DLX',t.stayover,'--occ-b',0],['203','SUP',t.checkoutRoom,'--dirty-b',0],['303','SUP',t.stayover,'--occ-b',0]].map(([n,ty,s,c,on])=>`<div class="task" style="border-left-color:var(${c})"><div class="r"><b style="font-size:18px">${n}</b><span class="muted">${ty}</span></div><div class="muted" style="font-size:12px">${s}</div>
+ <div class="act">${on?`<span class="btn primary">${t.done}</span><span class="btn">${t.mini}</span>`:`<span class="btn">${t.start}</span><span class="btn">${t.report}</span>`}</div></div>`).join('')}</main>
+ <div class="tabbar">${t.tabs.map((x,i)=>`<span class="${i===0?'on':''}">${x}</span>`).join('')}</div>`,
+dash:()=>`${header('dash')}<main><h1>${t.dash}</h1><div class="sub">${t.dashSub}</div>
+ <div class="kpis"><div class="card kpi"><div class="l">${t.occR}</div><div class="v">45%</div><div class="muted">9 / 20</div></div><div class="card kpi"><div class="l">${t.rev}</div><div class="v">${money(18450000)}</div></div><div class="card kpi"><div class="l">${t.adr}</div><div class="v">${money(1820000)}</div></div><div class="card kpi"><div class="l">${t.free}</div><div class="v">7</div><div class="muted">${t.dirty}: 3 · ${t.ooo}: 1</div></div></div>
+ <div class="grid3"><div class="card"><h3 style="margin:0 0 12px;font-size:14px">${t.next7}</h3><div style="display:flex;gap:18px;align-items:flex-end;height:220px;padding:0 8px">${[45,60,75,90,85,55,40].map((v,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><span class="muted" style="font-size:11px">${v}%</span><div style="width:100%;height:${v*2}px;background:var(--vacant);border:1.5px solid var(--vacant-b);border-radius:6px 6px 0 0"></div><span class="muted" style="font-size:11px">${29+i>30?(29+i-30)+'/12':(29+i)+'/11'}</span></div>`).join('')}</div></div>
+ <div class="card list"><h3>${t.byDept}</h3><div class="li"><span>${t.dRoom}</span><b>${money(14200000)}</b></div><div class="li"><span>${t.dFnb}</span><b>${money(2350000)}</b></div><div class="li"><span>${t.dSpa}</span><b>${money(1300000)}</b></div><div class="li"><span>${t.dOther}</span><b>${money(600000)}</b></div></div></div></main>`
+};
+document.getElementById('root').innerHTML=`<div class="screen ${screen==='hk'?'phone':''}" id="screen">${S[screen]()}</div>`;
+</script>
+</body>
+</html>
