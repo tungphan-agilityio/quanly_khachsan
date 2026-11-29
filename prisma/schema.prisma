@@ -1,0 +1,534 @@
+// Nova Hotel — Prisma schema (Giai đoạn 1)
+// Quy ước: tiền là số nguyên VND (Int/BigInt), thời gian lưu UTC, hiển thị Asia/Ho_Chi_Minh.
+// Ràng buộc chống đặt trùng phòng (exclusion constraint) được thêm bằng migration SQL, xem docs/03-du-lieu.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Enums ─────────────
+
+enum Locale {
+  vi
+  en
+}
+
+enum ThemePreference {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum HousekeepingStatus {
+  CLEAN
+  DIRTY
+  CLEANING
+  INSPECTED
+}
+
+enum ReservationStatus {
+  TENTATIVE
+  CONFIRMED
+  IN_HOUSE
+  CHECKED_OUT
+  CANCELLED
+  NO_SHOW
+}
+
+enum StayType {
+  DAILY
+  HOURLY
+  OVERNIGHT
+}
+
+enum StayStatus {
+  RESERVED
+  IN_HOUSE
+  CHECKED_OUT
+  CANCELLED
+  NO_SHOW
+}
+
+enum ReservationSource {
+  DIRECT
+  PHONE
+  WEBSITE
+  OTA
+  COMPANY
+  AGENT
+  WALK_IN
+}
+
+enum DocumentType {
+  CCCD
+  PASSPORT
+  OTHER
+}
+
+enum FolioStatus {
+  OPEN
+  CLOSED
+}
+
+enum FolioLineType {
+  ROOM
+  SERVICE
+  SURCHARGE
+  DISCOUNT
+  ADJUSTMENT
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BANK_TRANSFER
+  FOREIGN_CASH
+  CITY_LEDGER
+}
+
+enum ShiftStatus {
+  OPEN
+  CLOSED
+}
+
+enum ServiceCategory {
+  SPA
+  TRANSFER
+  LAUNDRY
+  MINIBAR
+  FOOD_BEVERAGE
+  OTHER
+}
+
+enum HousekeepingTaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  INSPECTED
+}
+
+enum NightAuditStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+// ───────────── identity ─────────────
+
+model User {
+  id           String          @id @default(cuid())
+  username     String          @unique
+  fullName     String
+  passwordHash String
+  locale       Locale          @default(vi)
+  theme        ThemePreference @default(SYSTEM)
+  active       Boolean         @default(true)
+  totpSecret   String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  roles         UserRole[]
+  auditLogs     AuditLog[]
+  cashierShifts CashierShift[]
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  code        String           @unique // ADMIN, MANAGER, SALES, FRONT_DESK, CASHIER, HOUSEKEEPING, ENGINEERING, SERVICE
+  nameVi      String
+  nameEn      String
+  system      Boolean          @default(false)
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  code  String           @id // ví dụ "frontdesk.checkin", "billing.discount.approve"
+  roles RolePermission[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId         String
+  permissionCode String
+  role           Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission     Permission @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
+
+  @@id([roleId, permissionCode])
+}
+
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  at         DateTime @default(now())
+  userId     String?
+  action     String // ví dụ "reservation.cancel"
+  entityType String
+  entityId   String
+  data       Json?
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([at])
+}
+
+// ───────────── property ─────────────
+
+model Setting {
+  key       String   @id // ví dụ "timeRules", "tax", "hotelInfo", "discountThresholdPct"
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ExchangeRate {
+  id           String   @id @default(cuid())
+  currency     String // USD, EUR...
+  rateToVnd    Int
+  businessDate DateTime @db.Date
+
+  @@unique([currency, businessDate])
+}
+
+// ───────────── rooms ─────────────
+
+model RoomType {
+  id             String  @id @default(cuid())
+  code           String  @unique // SUP, DLX, EXE, STE
+  nameVi         String
+  nameEn         String
+  areaM2         Int
+  bedVi          String
+  bedEn          String
+  maxAdults      Int
+  maxChildren    Int     @default(0)
+  amenities      Json // [{vi, en}]
+  sellsHourly    Boolean @default(true)
+  sellsOvernight Boolean @default(true)
+  sortOrder      Int     @default(0)
+
+  rooms     Room[]
+  baseRates BaseRate[]
+  stays     Stay[]
+}
+
+model Room {
+  id                 String             @id @default(cuid())
+  number             String             @unique // "201"
+  floor              Int
+  roomTypeId         String
+  smoking            Boolean            @default(false)
+  housekeepingStatus HousekeepingStatus @default(CLEAN)
+  note               String?
+  roomType           RoomType           @relation(fields: [roomTypeId], references: [id])
+
+  outOfOrders       OutOfOrder[]
+  stays             Stay[]
+  housekeepingTasks HousekeepingTask[]
+}
+
+model OutOfOrder {
+  id       String    @id @default(cuid())
+  roomId   String
+  reason   String
+  fromAt   DateTime
+  toAt     DateTime?
+  closedAt DateTime?
+  room     Room      @relation(fields: [roomId], references: [id])
+
+  @@index([roomId])
+}
+
+// ───────────── pricing ─────────────
+
+model BaseRate {
+  id            String   @id @default(cuid())
+  roomTypeId    String
+  dailyRate     Int
+  overnightRate Int?
+  firstHourRate Int?
+  nextHourRate  Int?
+  extraBedRate  Int      @default(400000)
+  validFrom     DateTime @db.Date
+  roomType      RoomType @relation(fields: [roomTypeId], references: [id])
+
+  @@unique([roomTypeId, validFrom])
+}
+
+model Holiday {
+  id            String   @id @default(cuid())
+  date          DateTime @unique @db.Date
+  nameVi        String
+  nameEn        String
+  adjustmentPct Int      @default(30)
+}
+
+model CompanyRate {
+  id         String    @id @default(cuid())
+  companyId  String
+  roomTypeId String
+  dailyRate  Int
+  validFrom  DateTime  @db.Date
+  validTo    DateTime? @db.Date
+  company    Company   @relation(fields: [companyId], references: [id])
+
+  @@index([companyId])
+}
+
+// ───────────── guests ─────────────
+
+model Company {
+  id           String        @id @default(cuid())
+  name         String
+  taxCode      String?
+  address      String?
+  contact      String?
+  phone        String?
+  email        String?
+  isAgent      Boolean       @default(false)
+  rates        CompanyRate[]
+  reservations Reservation[]
+  folios       Folio[]
+}
+
+model Guest {
+  id              String    @id @default(cuid())
+  fullName        String
+  phone           String?
+  email           String?
+  nationality     String? // ISO 3166-1 alpha-2
+  birthDate       DateTime? @db.Date
+  gender          String?
+  preferredLocale Locale    @default(vi)
+  vip             Boolean   @default(false)
+  note            String?
+  createdAt       DateTime  @default(now())
+
+  documents    GuestDocument[]
+  reservations Reservation[]   @relation("BookerGuest")
+  stayGuests   StayGuest[]
+
+  @@index([fullName])
+  @@index([phone])
+}
+
+model GuestDocument {
+  id        String       @id @default(cuid())
+  guestId   String
+  type      DocumentType
+  number    String
+  issuedBy  String?
+  expiresAt DateTime?    @db.Date
+  imagePath String? // đường dẫn file đã mã hóa
+  guest     Guest        @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([number])
+}
+
+// ───────────── reservations ─────────────
+
+model Reservation {
+  id            String            @id @default(cuid())
+  code          String            @unique // NH-2611-0001
+  status        ReservationStatus
+  source        ReservationSource
+  bookerGuestId String
+  companyId     String?
+  holdUntil     DateTime?
+  note          String?
+  createdById   String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  booker  Guest    @relation("BookerGuest", fields: [bookerGuestId], references: [id])
+  company Company? @relation(fields: [companyId], references: [id])
+  stays   Stay[]
+  folios  Folio[]
+
+  @@index([status])
+}
+
+/// Một phòng trong booking. Chống trùng: EXCLUDE USING gist (roomId WITH =, tstzrange(startAt, endAt) WITH &&)
+/// WHERE status IN ('RESERVED','IN_HOUSE') — thêm bằng migration SQL.
+model Stay {
+  id            String     @id @default(cuid())
+  reservationId String
+  roomTypeId    String
+  roomId        String?
+  type          StayType
+  status        StayStatus
+  startAt       DateTime // giờ nhận dự kiến/thực tế
+  endAt         DateTime // giờ trả dự kiến/thực tế
+  checkedInAt   DateTime?
+  checkedOutAt  DateTime?
+  adults        Int        @default(1)
+  children      Int        @default(0)
+  extraBeds     Int        @default(0)
+  quotedAmount  Int // giá báo khi đặt
+  rateOverride  Int? // giá thỏa thuận/đêm
+
+  reservation Reservation @relation(fields: [reservationId], references: [id])
+  roomType    RoomType    @relation(fields: [roomTypeId], references: [id])
+  room        Room?       @relation(fields: [roomId], references: [id])
+  guests      StayGuest[]
+  folios      Folio[]
+
+  @@index([roomId, startAt, endAt])
+  @@index([status])
+}
+
+model StayGuest {
+  stayId  String
+  guestId String
+  primary Boolean @default(false)
+  stay    Stay    @relation(fields: [stayId], references: [id], onDelete: Cascade)
+  guest   Guest   @relation(fields: [guestId], references: [id])
+
+  @@id([stayId, guestId])
+}
+
+// ───────────── billing ─────────────
+
+model Folio {
+  id            String      @id @default(cuid())
+  number        String      @unique
+  status        FolioStatus @default(OPEN)
+  reservationId String?
+  stayId        String?
+  companyId     String? // folio công ty (city ledger)
+  payerName     String?
+  invoiceLocale Locale      @default(vi)
+  openedAt      DateTime    @default(now())
+  closedAt      DateTime?
+
+  reservation Reservation? @relation(fields: [reservationId], references: [id])
+  stay        Stay?        @relation(fields: [stayId], references: [id])
+  company     Company?     @relation(fields: [companyId], references: [id])
+  lines       FolioLine[]
+  payments    Payment[]
+}
+
+/// Chỉ thêm, không sửa/xóa. Sửa sai = dòng ADJUSTMENT âm, có reversesId.
+model FolioLine {
+  id            String        @id @default(cuid())
+  folioId       String
+  type          FolioLineType
+  descriptionVi String
+  descriptionEn String
+  quantity      Int           @default(1)
+  unitAmount    Int
+  amount        Int // = quantity * unitAmount, có thể âm
+  businessDate  DateTime      @db.Date
+  serviceItemId String?
+  reversesId    String?       @unique
+  reason        String?
+  approvedById  String?
+  createdById   String?
+  createdAt     DateTime      @default(now())
+
+  folio       Folio        @relation(fields: [folioId], references: [id])
+  serviceItem ServiceItem? @relation(fields: [serviceItemId], references: [id])
+  reverses    FolioLine?   @relation("Reversal", fields: [reversesId], references: [id])
+  reversedBy  FolioLine?   @relation("Reversal")
+
+  @@index([folioId])
+  @@index([businessDate])
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  folioId       String
+  method        PaymentMethod
+  amount        Int // VND, âm = hoàn tiền
+  currency      String        @default("VND")
+  foreignAmount Int?
+  exchangeRate  Int?
+  reference     String? // mã giao dịch thẻ/chuyển khoản
+  businessDate  DateTime      @db.Date
+  shiftId       String?
+  createdById   String?
+  createdAt     DateTime      @default(now())
+
+  folio Folio         @relation(fields: [folioId], references: [id])
+  shift CashierShift? @relation(fields: [shiftId], references: [id])
+
+  @@index([folioId])
+  @@index([businessDate])
+}
+
+model CashierShift {
+  id             String      @id @default(cuid())
+  userId         String
+  status         ShiftStatus @default(OPEN)
+  openedAt       DateTime    @default(now())
+  closedAt       DateTime?
+  openingCash    Int
+  countedCash    Int?
+  differenceNote String?
+  user           User        @relation(fields: [userId], references: [id])
+  payments       Payment[]
+}
+
+// ───────────── services ─────────────
+
+model ServiceItem {
+  id         String          @id @default(cuid())
+  category   ServiceCategory
+  code       String          @unique
+  nameVi     String
+  nameEn     String
+  price      Int
+  active     Boolean         @default(true)
+  folioLines FolioLine[]
+}
+
+// ───────────── housekeeping ─────────────
+
+model HousekeepingTask {
+  id           String                 @id @default(cuid())
+  roomId       String
+  businessDate DateTime               @db.Date
+  status       HousekeepingTaskStatus @default(PENDING)
+  assigneeId   String?
+  note         String?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  inspectedAt  DateTime?
+  room         Room                   @relation(fields: [roomId], references: [id])
+
+  @@index([businessDate, status])
+}
+
+// ───────────── audit ─────────────
+
+model BusinessDay {
+  date        DateTime        @id @db.Date
+  isOpen      Boolean         @default(true)
+  closedAt    DateTime?
+  report      Json? // báo cáo cuối ngày
+  nightAudits NightAuditRun[]
+}
+
+model NightAuditRun {
+  id           String           @id @default(cuid())
+  businessDate DateTime         @db.Date
+  status       NightAuditStatus
+  startedAt    DateTime         @default(now())
+  finishedAt   DateTime?
+  startedById  String?
+  log          Json?
+  day          BusinessDay      @relation(fields: [businessDate], references: [date])
+
+  @@index([businessDate])
+}
